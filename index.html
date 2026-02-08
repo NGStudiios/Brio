@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brio | Inicio</title>
+    <link rel="stylesheet" href="shared.css">
+    <link rel="stylesheet" href="landing.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="landing-page">
+    <script>
+        // Security Gate: Check for legal terms
+        if (localStorage.getItem('brio_terms_accepted') !== 'true') {
+            window.location.href = 'welcome.html';
+        }
+    </script>
+    <header class="video-hero" style="height: 50vh; overflow: hidden; position: relative;">
+        <img src="hero-video.webp" id="bg-video" alt="Cinematic Background"
+            style="width: 100%; height: 100%; object-fit: cover;">
+        <div class="video-overlay"
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(0,0,0,0.3); color: white; text-align: center; padding: 1rem;">
+            <div class="logo" style="color: white; font-size: 2.5rem; margin-bottom: 0.5rem;">Brio<span>.</span></div>
+            <h1 style="font-size: 1.5rem; line-height: 1.2;">Tu familia, <br><span style="color: var(--primary);">cada
+                    día más grande.</span></h1>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div class="home-header"
+            style="display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; gap: 1rem;">
+            <div class="title-group" style="text-align: center;">
+                <h2 style="font-size: 1.2rem; margin-bottom: 0.2rem;">Mis Cachorros</h2>
+                <p style="font-size: 0.85rem; color: var(--text-light);">Selecciona un perfil para ver su progreso</p>
+            </div>
+            <button class="btn-main" id="add-puppy-btn" style="padding: 0.6rem 1.2rem; font-size: 0.85rem;">
+                + Añadir Cachorro
+            </button>
+        </div>
+
+        <div id="puppies-list" class="puppy-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;">
+            <!-- Puppy cards will be injected here -->
+        </div>
+    </main>
+
+    <!-- Premium Modal for Adding Puppy -->
+    <div id="setup-modal" class="modal hidden"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="modal-card"
+            style="background: white; border-radius: 20px; width: 100%; max-width: 400px; padding: 1.5rem; position: relative; max-height: 90vh; overflow-y: auto;">
+            <button class="close-modal" id="close-modal"
+                style="position: absolute; top: 1rem; right: 1rem; border: none; background: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <div class="modal-header" style="margin-bottom: 1.2rem;">
+                <h2 style="font-size: 1.2rem;">Nuevo Compañero</h2>
+                <p style="font-size: 0.8rem; color: var(--text-light);">Completa los detalles para iniciar su diario</p>
+            </div>
+
+            <form id="setup-form">
+                <div class="form-sections" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="form-section" style="display: flex; flex-direction: column; gap: 0.8rem;">
+                        <input type="text" id="p-name" placeholder="Nombre del cachorro" required
+                            style="padding: 0.8rem; border-radius: 10px; border: 1px solid #ddd; font-family: inherit; font-size: 0.9rem;">
+                        <select id="p-breed" required
+                            style="padding: 0.8rem; border-radius: 10px; border: 1px solid #ddd; font-family: inherit; font-size: 0.9rem;">
+                            <option value="" disabled selected>Raza</option>
+                            <option value="Golden Retriever">Golden Retriever</option>
+                            <option value="Labrador Retriever">Labrador Retriever</option>
+                            <option value="Pastor Alemán">Pastor Alemán</option>
+                            <option value="Bulldog Francés">Bulldog Francés</option>
+                            <option value="Beagle">Beagle</option>
+                            <option value="Border Collie">Border Collie</option>
+                            <option value="Caniche">Caniche (Poodle)</option>
+                            <option value="Bichón Maltés">Bichón Maltés</option>
+                            <option value="Cocker Spaniel">Cocker Spaniel</option>
+                            <option value="Dachshund">Dachshund</option>
+                            <option value="Boxer">Boxer</option>
+                            <option value="Rottweiler">Rottweiler</option>
+                            <option value="Chihuahua">Chihuahua</option>
+                            <option value="Pug">Pug / Carlino</option>
+                            <option value="Dálmata">Dálmata</option>
+                            <option value="Bernés de la Montaña">Bernés de la Montaña</option>
+                            <option value="Husky Siberiano">Husky Siberiano</option>
+                            <option value="Jack Russell">Jack Russell Terrier</option>
+                            <option value="Mestizo chico">Mestizo Chico</option>
+                            <option value="Mestizo mediano">Mestizo Mediano</option>
+                            <option value="Mestizo grande">Mestizo Grande</option>
+                        </select>
+                        <select id="p-gender" required
+                            style="padding: 0.8rem; border-radius: 10px; border: 1px solid #ddd; font-family: inherit; font-size: 0.9rem;">
+                            <option value="male">Macho ♂</option>
+                            <option value="female">Hembra ♀</option>
+                        </select>
+                        <label style="font-size: 0.8rem; color: var(--text-light); margin-bottom: -0.5rem;">Fecha de
+                            Nacimiento</label>
+                        <input type="date" id="p-birth" required
+                            style="padding: 0.8rem; border-radius: 10px; border: 1px solid #ddd; font-family: inherit; font-size: 0.9rem;">
+                    </div>
+
+                    <div class="form-section">
+                        <div class="image-upload-wrapper"
+                            style="border: 2px dashed #ddd; border-radius: 10px; padding: 1rem; text-align: center; cursor: pointer;">
+                            <input type="file" id="p-photo-input"
+                                accept="image/*, .png, .jpg, .jpeg, .webp, .heic, .heif" class="hidden">
+                            <div class="upload-area" id="upload-preview-area">
+                                <div class="upload-icon">📸</div>
+                                <p style="font-size: 0.8rem; margin-top: 0.5rem;">Subir Foto</p>
+                                <img id="p-preview-img" class="preview-img hidden"
+                                    style="width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; margin-top: 0.5rem;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="margin-top: 1.5rem;">
+                    <button type="submit" class="btn-main" style="width: 100%;">Crear Perfil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const puppiesList = document.getElementById('puppies-list');
+        const setupModal = document.getElementById('setup-modal');
+        const addBtn = document.getElementById('add-puppy-btn');
+        const closeBtn = document.getElementById('close-modal');
+        const setupForm = document.getElementById('setup-form');
+        const photoInput = document.getElementById('p-photo-input');
+        const previewArea = document.getElementById('upload-preview-area');
+        const previewImg = document.getElementById('p-preview-img');
+
+        let currentBase64 = '';
+
+        // UI Interactions
+        addBtn.onclick = () => setupModal.classList.remove('hidden');
+        closeBtn.onclick = () => setupModal.classList.add('hidden');
+
+        previewArea.onclick = () => photoInput.click();
+
+        photoInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    currentBase64 = event.target.result;
+                    previewImg.src = currentBase64;
+                    previewImg.classList.remove('hidden');
+                    previewArea.querySelector('.upload-icon').classList.add('hidden');
+                    previewArea.querySelector('p').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        const breedImages = {
+            'Golden Retriever': 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=400',
+            'Labrador Retriever': 'https://images.unsplash.com/photo-1591768575198-88dac53fbd0a?auto=format&fit=crop&w=400',
+            'Pastor Alemán': 'https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?auto=format&fit=crop&w=400',
+            'Bulldog Francés': 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=400',
+            'Husky Siberiano': 'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&w=400',
+            'default': 'hero-puppy.png'
+        };
+
+        const renderPuppies = () => {
+            const puppies = JSON.parse(localStorage.getItem('puppies') || '[]');
+            puppiesList.innerHTML = puppies.map(p => `
+                <div class="puppy-card" onclick="goToPuppy('${p.id}')" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); cursor: pointer; transition: var(--transition); border: 1px solid rgba(0,0,0,0.02);">
+                    <div class="card-image" style="height: 110px; overflow: hidden; position: relative;">
+                        <img src="${p.photo || breedImages[p.breed] || breedImages['default']}" alt="${p.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="card-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(transparent, rgba(0,0,0,0.2));"></div>
+                    </div>
+                    <div class="puppy-info" style="padding: 0.8rem; text-align: center;">
+                        <div style="font-size: 0.6rem; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 0.2rem; letter-spacing: 0.5px;">
+                            ${p.breed} • ${p.gender === 'male' ? 'Macho' : 'Hembra'}
+                        </div>
+                        <h3 style="font-size: 1.1rem; color: var(--secondary); margin: 0; font-family: 'Playfair Display', serif;">${p.name}</h3>
+                    </div>
+                </div>
+            `).join('') || `<div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-light);">Crea tu primer perfil</div>`;
+        };
+
+        window.goToPuppy = (id) => window.location.href = `dashboard.html?id=${id}`;
+
+        setupForm.onsubmit = (e) => {
+            e.preventDefault();
+            const newPuppy = {
+                id: Date.now().toString(),
+                name: document.getElementById('p-name').value,
+                breed: document.getElementById('p-breed').value,
+                gender: document.getElementById('p-gender').value,
+                birthDate: document.getElementById('p-birth').value,
+                photo: currentBase64
+            };
+
+            const puppies = JSON.parse(localStorage.getItem('puppies') || '[]');
+            puppies.push(newPuppy);
+            localStorage.setItem('puppies', JSON.stringify(puppies));
+
+            setupModal.classList.add('hidden');
+            setupForm.reset();
+            currentBase64 = '';
+            previewImg.classList.add('hidden');
+            previewArea.querySelector('.upload-icon').classList.remove('hidden');
+            previewArea.querySelector('p').classList.remove('hidden');
+            renderPuppies();
+        };
+
+
+        renderPuppies();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brio | Galería de Fotos</title>
+    <link rel="stylesheet" href="shared.css">
+    <script src="puppyDb.js"></script>
+    <script src="shared.js"></script>
+    <style>
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .media-card {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 1/1;
+            box-shadow: var(--shadow);
+            background: #eee;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .media-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-actions {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .media-card:hover .card-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            background: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .action-btn.delete {
+            color: #ff4444;
+        }
+
+        .upload-zone {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 2px dashed #ccc;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: #fffdf9;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <header class="page-header" style="text-align: left; margin-bottom: 1.5rem;">
+            <h1 id="gallery-title" style="font-size: 1.5rem;">Galería</h1>
+            <p style="font-size: 0.8rem;">Recuerdos inolvidables.</p>
+        </header>
+
+        <div class="upload-zone" onclick="document.getElementById('media-input').click()">
+            <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">📸</div>
+            <h3 style="font-size: 0.9rem;">Sube tus fotos (JPG, PNG, WebP)</h3>
+        </div>
+
+        <input type="file" id="media-input" class="hidden" multiple
+            accept="image/*, .png, .jpg, .jpeg, .webp, .heic, .heif" onchange="handleUpload(event)">
+
+        <div id="media-grid" class="media-grid"></div>
+    </main>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const puppyId = urlParams.get('id');
+
+        const handleUpload = async (e) => {
+            const files = Array.from(e.target.files);
+            const allPhotos = await PuppyDB.load('puppyFreeGalleries') || {};
+            if (!allPhotos[puppyId]) allPhotos[puppyId] = [];
+
+            let processed = 0;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    allPhotos[puppyId].push(event.target.result);
+                    processed++;
+                    if (processed === files.length) {
+                        await PuppyDB.save('puppyFreeGalleries', allPhotos);
+                        renderGallery();
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        };
+
+        const deleteItem = async (idx) => {
+            if (confirm('¿Eliminar esta foto?')) {
+                const allPhotos = await PuppyDB.load('puppyFreeGalleries') || {};
+                allPhotos[puppyId].splice(idx, 1);
+                await PuppyDB.save('puppyFreeGalleries', allPhotos);
+                renderGallery();
+            }
+        };
+
+        const renderGallery = async () => {
+            const grid = document.getElementById('media-grid');
+            const allPhotos = await PuppyDB.load('puppyFreeGalleries') || {};
+            const items = allPhotos[puppyId] || [];
+
+            grid.innerHTML = items.map((src, idx) => `
+                <div class="media-card">
+                    <img src="${src}" alt="Recuerdo">
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="window.open('${src}')">🔍</button>
+                        <button class="action-btn delete" onclick="deleteItem(${idx})">🗑️</button>
+                    </div>
+                </div>
+            `).join('') || `<p style="text-align:center; width:100%; color:var(--text-light); font-size: 0.8rem;">No hay fotos aún.</p>`;
+        };
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const puppies = JSON.parse(localStorage.getItem('puppies') || '[]');
+            const puppy = puppies.find(p => p.id === String(puppyId));
+            if (puppy) {
+                document.getElementById('gallery-title').textContent = `Galería de ${puppy.name}`;
+            }
+            renderGallery();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,166 @@
+.nutrition-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+}
+
+.nutrition-card {
+    background: white;
+    padding: 3rem;
+    border-radius: 40px;
+    box-shadow: var(--shadow);
+}
+
+.weight-analysis-box {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    background: var(--accent);
+    padding: 1.5rem;
+    border-radius: 25px;
+    margin-bottom: 2.5rem;
+}
+
+.status-indicator {
+    font-size: 2.5rem;
+}
+
+.status-text h4 {
+    color: var(--secondary);
+    font-size: 1.1rem;
+    margin-bottom: 0.2rem;
+}
+
+.status-text p {
+    font-size: 0.85rem;
+    color: var(--text-light);
+}
+
+.ideal-range-alert {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #3730a3;
+    padding: 1rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.input-group {
+    margin-bottom: 1.8rem;
+}
+
+.input-group label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    color: var(--secondary);
+    font-size: 0.9rem;
+}
+
+.input-group input,
+.input-group select {
+    width: 100%;
+    padding: 1.1rem;
+    border-radius: 15px;
+    border: 1px solid #eee;
+    background: #fbfbfb;
+    font-family: inherit;
+}
+
+.result-box {
+    background: var(--secondary);
+    color: white;
+    padding: 2.5rem;
+    border-radius: 30px;
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.result-qty {
+    display: block;
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0.5rem 0;
+}
+
+.meal-distribution {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.meal-slot {
+    background: var(--accent);
+    padding: 1.5rem;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.meal-slot h4 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+}
+
+.meal-weight {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--secondary);
+}
+
+.training-reserve-card {
+    background: #fff9ed;
+    border: 2px dashed var(--primary);
+    padding: 1.5rem;
+    border-radius: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.reserve-content span {
+    font-size: 0.8rem;
+    color: var(--text-light);
+}
+
+.reserve-content h4 {
+    font-size: 1.8rem;
+    color: var(--primary);
+}
+
+.reserve-icon {
+    font-size: 2rem;
+}
+
+.prohibited-foods h4 {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    color: var(--secondary);
+}
+
+.food-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.food-chips span {
+    background: #fff0f0;
+    color: #ff4444;
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+@media (max-width: 900px) {
+    .nutrition-grid {
+        grid-template-columns: 1fr;
+    }
+}

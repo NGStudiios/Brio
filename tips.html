@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brio | 100 Tips para tu Cachorro</title>
+    <link rel="stylesheet" href="shared.css">
+    <script src="shared.js"></script>
+    <style>
+        .tips-category-filter {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-chip {
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            background: white;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .filter-chip.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+
+        .tip-card {
+            background: white;
+            padding: 1.2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+            transition: 0.3s;
+        }
+
+        .tip-category {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            color: var(--primary);
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+
+        .tip-card h3 {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .tip-card p {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            line-height: 1.4;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <header class="page-header" style="text-align: left; margin-bottom: 1.5rem;">
+            <h1 style="font-size: 1.5rem;">Tips de Expertos</h1>
+            <p style="font-size: 0.8rem;">Consejos rápidos para cada situación.</p>
+        </header>
+
+        <div class="tips-category-filter" id="tips-filter">
+            <button class="filter-chip active" onclick="filterTips('Todos')">Todos</button>
+            <button class="filter-chip" onclick="filterTips('Salud')">Salud</button>
+            <button class="filter-chip" onclick="filterTips('Nutrición')">Nutrición</button>
+            <button class="filter-chip" onclick="filterTips('Conducta')">Conducta</button>
+            <button class="filter-chip" onclick="filterTips('Higiene')">Higiene</button>
+            <button class="filter-chip" onclick="filterTips('Seguridad')">Seguridad</button>
+        </div>
+
+        <div class="tips-grid" id="tips-container"></div>
+    </main>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const puppyId = urlParams.get('id');
+        window.navigateWithId = (page) => window.location.href = `${page}?id=${puppyId}`;
+
+        const tips = [];
+        const cats = ['Salud', 'Nutrición', 'Conducta', 'Higiene', 'Seguridad'];
+        const sampleTitles = {
+            'Salud': ['Visita al veterinario', 'Vacunas al día', 'Control de parásitos', 'Ejercicio diario'],
+            'Nutrición': ['Agua fresca siempre', 'Pienso de calidad', 'Evita el chocolate', 'Horarios de comida'],
+            'Conducta': ['Socialización temprana', 'Refuerzo positivo', 'No gritar', 'Tiempo de juego'],
+            'Higiene': ['Cepillado semanal', 'Baños controlados', 'Limpieza de oídos', 'Corte de uñas'],
+            'Seguridad': ['Cables fuera de alcance', 'Plantas no tóxicas', 'Identificación siempre', 'Correa segura']
+        };
+
+        for (let i = 1; i <= 100; i++) {
+            const cat = cats[i % cats.length];
+            const titles = sampleTitles[cat];
+            tips.push({
+                id: i,
+                category: cat,
+                title: `${titles[i % titles.length]} #${i}`,
+                desc: `Este es un consejo esencial sobre ${cat.toLowerCase()} para asegurar que tu cachorro crezca feliz y saludable en su nuevo hogar.`
+            });
+        }
+
+        const renderTips = (filter = 'Todos') => {
+            const container = document.getElementById('tips-container');
+            container.innerHTML = tips
+                .filter(t => filter === 'Todos' || t.category === filter)
+                .map(t => `
+                    <div class="tip-card">
+                        <span class="tip-category">${t.category}</span>
+                        <h3>${t.title}</h3>
+                        <p>${t.desc}</p>
+                    </div>
+                `).join('');
+
+            document.querySelectorAll('.filter-chip').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === filter);
+            });
+        };
+
+        const filterTips = (cat) => renderTips(cat);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const puppies = JSON.parse(localStorage.getItem('puppies') || '[]');
+            const puppy = puppies.find(p => p.id === puppyId);
+            if (puppy) document.getElementById('puppy-name-display').textContent = puppy.name;
+            renderTips();
+        });
+
+        const toggleMenu = () => {
+            document.querySelector('.nav-links').classList.toggle('active');
+        };
+    </script>
+</body>
+
+</html>

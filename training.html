@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brio | Centro de Entrenamiento</title>
+    <link rel="stylesheet" href="shared.css">
+    <script src="puppyDb.js"></script>
+    <script src="trainingData.js"></script>
+    <script src="shared.js"></script>
+    <style>
+        .training-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+            min-width: 200px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            border: 1px solid #eee;
+            background: white;
+            font-family: inherit;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow);
+        }
+
+        .training-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+
+        .training-card {
+            background: white;
+            padding: 1.2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .training-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .training-card h3 {
+            font-size: 1rem;
+            color: var(--secondary);
+            margin: 0;
+        }
+
+        .training-card p {
+            color: var(--text-light);
+            font-size: 0.75rem;
+            margin: 0;
+            line-height: 1.3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: var(--accent);
+            color: var(--primary);
+            border-radius: 8px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+    </style>
+
+</head>
+
+<body>
+    <main class="container">
+        <header class="page-header" style="text-align: left; margin-bottom: 1.5rem;">
+            <h1 style="font-size: 1.5rem;">Entrenamiento</h1>
+            <p style="font-size: 0.8rem;">100 lecciones para un perro perfecto.</p>
+        </header>
+
+        <div class="training-controls">
+            <div class="search-box">
+                <input type="text" id="training-search" placeholder="Buscar técnica...">
+            </div>
+        </div>
+
+        <div id="training-list" class="training-grid">
+            <!-- 100 trainings will be here -->
+        </div>
+    </main>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const puppyId = urlParams.get('id');
+        window.navigateWithId = (page) => window.location.href = `${page}?id=${puppyId}`;
+
+        const baseTrainings = Object.keys(window.trainingDetails).map(id => ({
+            id: id,
+            cat: 'Entrenamiento',
+            title: window.trainingDetails[id].title,
+            desc: window.trainingDetails[id].exercises[0].steps[0].substring(0, 100) + "..."
+        }));
+
+        const renderTrainings = (filter = '') => {
+            const list = document.getElementById('training-list');
+            const all = baseTrainings;
+
+            list.innerHTML = all
+                .filter(t => t.title.toLowerCase().includes(filter.toLowerCase()))
+                .map(t => `
+                    <div class="training-card" onclick="goToDetail('${t.id}')">
+                        <div>
+                            <span class="category-badge">${t.cat}</span>
+                            <h3>${t.title}</h3>
+                            <p>${t.desc}</p>
+                        </div>
+                        <span class="view-more">Ver técnica →</span>
+                    </div>
+                `).join('');
+        };
+
+        window.goToDetail = (id) => {
+            window.location.href = `training-detail.html?id=${id}&puppyId=${puppyId}`;
+        };
+
+        document.getElementById('training-search').oninput = (e) => renderTrainings(e.target.value);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const puppies = JSON.parse(localStorage.getItem('puppies') || '[]');
+            const puppy = puppies.find(p => p.id === String(puppyId));
+
+            if (puppy) {
+                const nameDisplay = document.getElementById('puppy-name-display');
+                if (nameDisplay) nameDisplay.textContent = puppy.name;
+            }
+
+            renderTrainings();
+        });
+
+        const toggleMenu = () => {
+            document.querySelector('.nav-links').classList.toggle('active');
+        };
+    </script>
+</body>
+
+</html>

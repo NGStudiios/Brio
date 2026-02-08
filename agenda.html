@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brio | Agenda de Crecimiento</title>
+    <link rel="stylesheet" href="shared.css">
+    <script src="puppyDb.js"></script>
+    <script src="shared.js"></script>
+    <style>
+        .section-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        .agenda-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .month-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .agenda-photos {
+            display: flex;
+            gap: 1px;
+            height: 100px;
+            background: #f5f5f5;
+        }
+
+        .photo-slot {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-light);
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            text-align: center;
+            padding: 0.2rem;
+        }
+
+        .photo-slot:hover {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .photo-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-slot.filled::after {
+            content: '✎';
+            position: absolute;
+            bottom: 3px;
+            right: 3px;
+            background: var(--primary);
+            color: white;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7px;
+        }
+
+        .month-info {
+            padding: 0.5rem;
+            text-align: center;
+            background: white;
+        }
+
+        .month-info h3 {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            margin: 0;
+        }
+
+        .agenda-section {
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <header class="page-header" style="text-align: left; margin-bottom: 1.5rem;">
+            <h1 style="font-size: 1.5rem;">Agenda</h1>
+            <p style="font-size: 0.8rem;">Recuerdos mensuales y anuales.</p>
+        </header>
+
+        <section class="agenda-section">
+            <h2 class="section-subtitle">Primer Año</h2>
+            <div class="agenda-grid" id="monthly-grid"></div>
+        </section>
+
+        <section class="agenda-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 class="section-subtitle" style="margin: 0;">Siguientes Años</h2>
+                <button class="btn-main" onclick="addYear()" style="padding: 0.4rem 0.8rem; font-size: 0.7rem;">+
+                    Añadir</button>
+            </div>
+            <div class="agenda-grid" id="yearly-grid"></div>
+        </section>
+    </main>
+
+    <input type="file" id="agenda-upload-input" accept="image/*" class="hidden">
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const puppyId = urlParams.get('id');
+        let currentSlot = { type: null, value: null, subtype: null };
+
+        window.navigateWithId = (page) => window.location.href = `${page}?id=${puppyId}`;
+
+        const renderAgenda = async () => {
+            const mGrid = document.getElementById('monthly-grid');
+            const yGrid = document.getElementById('yearly-grid');
+            const agendas = await PuppyDB.load('puppyAgendas') || {};
+            const puppyAgenda = agendas[puppyId] || {};
+
+            mGrid.innerHTML = '';
+            for (let i = 1; i <= 12; i++) {
+                mGrid.appendChild(createSlotCard('Mes', i, puppyAgenda[`m${i}`]));
+            }
+
+            yGrid.innerHTML = '';
+            const yearlyCount = puppyAgenda.yearlyCount || 10;
+            for (let i = 1; i <= yearlyCount; i++) {
+                yGrid.appendChild(createSlotCard('Año', i, puppyAgenda[`y${i}`]));
+            }
+        };
+
+        window.addYear = async () => {
+            const agendas = await PuppyDB.load('puppyAgendas') || {};
+            if (!agendas[puppyId]) agendas[puppyId] = {};
+            const currentCount = agendas[puppyId].yearlyCount || 10;
+            agendas[puppyId].yearlyCount = currentCount + 1;
+            await PuppyDB.save('puppyAgendas', agendas);
+            renderAgenda();
+        };
+
+        const createSlotCard = (label, val, photoData) => {
+            const card = document.createElement('div');
+            card.className = 'month-card';
+
+            card.innerHTML = `
+                <div class="agenda-photos">
+                    <div class="photo-slot ${photoData?.solo ? 'filled' : ''}" onclick="triggerUpload('${label}', ${val}, 'solo')">
+                        ${photoData?.solo ? `<img src="${photoData.solo}">` : `<span>Mi cachorro</span>`}
+                    </div>
+                    <div class="photo-slot ${photoData?.human ? 'filled' : ''}" onclick="triggerUpload('${label}', ${val}, 'human')">
+                        ${photoData?.human ? `<img src="${photoData.human}">` : `<span>Con Humano</span>`}
+                    </div>
+                </div>
+                <div class="month-info">
+                    <h3>${label} ${val}</h3>
+                </div>
+            `;
+            return card;
+        };
+
+        window.triggerUpload = (type, val, subtype) => {
+            currentSlot = { type: type === 'Mes' ? 'm' : 'y', value: val, subtype: subtype };
+            document.getElementById('agenda-upload-input').click();
+        };
+
+        document.getElementById('agenda-upload-input').onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    const agendas = await PuppyDB.load('puppyAgendas') || {};
+                    if (!agendas[puppyId]) agendas[puppyId] = {};
+                    const key = `${currentSlot.type}${currentSlot.value}`;
+                    if (!agendas[puppyId][key]) agendas[puppyId][key] = {};
+                    agendas[puppyId][key][currentSlot.subtype] = event.target.result;
+                    await PuppyDB.save('puppyAgendas', agendas);
+                    renderAgenda();
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const puppies = JSON.parse(localStorage.getItem('puppies') || '[]');
+            const puppy = puppies.find(p => p.id === puppyId);
+            if (puppy) document.getElementById('puppy-name-display').textContent = puppy.name;
+            renderAgenda();
+        });
+
+        const toggleMenu = () => document.querySelector('.nav-links').classList.toggle('active');
+    </script>
+</body>
+
+</html>

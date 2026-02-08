@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brio | Dashboard</title>
+    <link rel="stylesheet" href="shared.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap"
+        rel="stylesheet">
+    <script src="puppyUtils.js"></script>
+    <script src="shared.js"></script>
+</head>
+
+<body>
+    <main class="container">
+        <header class="dashboard-hero"
+            style="background: white; border-radius: 30px; padding: 2rem; box-shadow: var(--shadow); margin-bottom: 1.5rem; text-align: center;">
+            <div class="puppy-avatar"
+                style="width: 130px; height: 130px; border-radius: 50%; overflow: hidden; border: 5px solid var(--accent); box-shadow: var(--shadow); margin: 0 auto 1.2rem;">
+                <img id="puppy-main-photo" src="hero-puppy.png" alt="Puppy Photo"
+                    style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+
+            <div
+                style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.2rem;">
+                <span id="puppy-gender-symbol"
+                    style="font-size: 1.1rem; color: var(--primary); font-weight: 700;"></span>
+                <span id="puppy-breed-display"
+                    style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; letter-spacing: 1px;">Raza</span>
+            </div>
+
+            <h1 id="welcome-title"
+                style="font-size: 2.2rem; margin: 0; font-family: 'Playfair Display', serif; color: var(--secondary);">
+                <span id="puppy-name-span">...</span>
+            </h1>
+
+            <div class="phase-status-card"
+                style="margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--accent); border-radius: 20px;">
+                <div class="phase-visual" style="width: 50px; height: 50px; position: relative; flex-shrink: 0;">
+                    <svg viewBox="0 0 36 36" class="circular-chart" style="width: 100%; height: 100%;">
+                        <path class="circle-bg" stroke="#e0ddd5" stroke-width="3" fill="none"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path id="phase-progress-path" class="circle" stroke="var(--primary)" stroke-width="3"
+                            stroke-linecap="round" fill="none"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <span id="phase-percent"
+                        style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.6rem; font-weight: 700;">0%</span>
+                </div>
+                <div class="current-phase-info" style="text-align: left; flex: 1;">
+                    <h2 id="current-phase-name" style="font-size: 1rem; margin: 0;">Cargando...</h2>
+                    <p id="phase-progress-text" style="font-size: 0.75rem; color: var(--text-light); margin: 0;">
+                        Calculando etapa...</p>
+                </div>
+            </div>
+
+            <div class="next-phase-alert" id="next-phase-box"
+                style="display: none; margin-top: 1rem; font-size: 0.8rem; background: var(--secondary); color: white; padding: 0.8rem; border-radius: 12px; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                <span>Próxima: <strong id="next-phase-name" style="color: var(--primary);">...</strong> en <strong
+                        id="next-phase-days">--</strong> días</span>
+            </div>
+        </header>
+
+        <section class="age-details-grid" style="display: grid; gap: 0.8rem;">
+            <div class="age-card primary"
+                style="background: white; padding: 1rem; border-radius: 15px; box-shadow: var(--shadow); text-align: center;">
+                <h4
+                    style="font-size: 0.7rem; text-transform: uppercase; color: var(--text-light); margin-bottom: 0.3rem;">
+                    Edad Exacta</h4>
+                <div class="detailed-age-readout" id="age-detailed-string"
+                    style="font-size: 1rem; font-weight: 600; color: var(--secondary);">--</div>
+                <small id="birth-date-display"
+                    style="display: block; margin-top: 0.3rem; opacity: 0.5; font-size: 0.7rem;">Nacido el: --</small>
+            </div>
+            <div class="age-unit-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem;">
+                <div class="unit-box"
+                    style="background: white; padding: 0.8rem; border-radius: 12px; text-align: center; box-shadow: var(--shadow);">
+                    <span class="unit-val" id="age-days"
+                        style="display: block; font-size: 1.3rem; font-weight: 700; color: var(--primary);">--</span>
+                    <span class="unit-label" style="font-size: 0.65rem; color: var(--text-light);">Días</span>
+                </div>
+                <div class="unit-box"
+                    style="background: white; padding: 0.8rem; border-radius: 12px; text-align: center; box-shadow: var(--shadow);">
+                    <span class="unit-val" id="age-weeks"
+                        style="display: block; font-size: 1.3rem; font-weight: 700; color: var(--primary);">--</span>
+                    <span class="unit-label" style="font-size: 0.65rem; color: var(--text-light);">Semanas</span>
+                </div>
+                <div class="unit-box"
+                    style="background: white; padding: 0.8rem; border-radius: 12px; text-align: center; box-shadow: var(--shadow);">
+                    <span class="unit-val" id="age-months"
+                        style="display: block; font-size: 1.3rem; font-weight: 700; color: var(--primary);">--</span>
+                    <span class="unit-label" style="font-size: 0.65rem; color: var(--text-light);">Meses</span>
+                </div>
+                <div class="unit-box"
+                    style="background: white; padding: 0.8rem; border-radius: 12px; text-align: center; box-shadow: var(--shadow);">
+                    <span class="unit-val" id="age-years"
+                        style="display: block; font-size: 1.3rem; font-weight: 700; color: var(--primary);">--</span>
+                    <span class="unit-label" style="font-size: 0.65rem; color: var(--text-light);">Años</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const puppyId = urlParams.get('id');
+            const puppies = JSON.parse(localStorage.getItem('puppies') || '[]');
+            const puppy = puppies.find(p => p.id === String(puppyId));
+
+            if (!puppy) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('puppy-name-span').textContent = puppy.name;
+            document.getElementById('puppy-gender-symbol').textContent = puppy.gender === 'male' ? '♂' : '♀';
+            const ageData = getDetailedAge(puppy.birthDate);
+
+            document.getElementById('puppy-breed-display').textContent = puppy.breed;
+            document.getElementById('birth-date-display').textContent = `Nacido el: ${ageData.birthFixed.toLocaleDateString()}`;
+            if (puppy.photo) document.getElementById('puppy-main-photo').src = puppy.photo;
+
+            document.getElementById('age-detailed-string').textContent = `${ageData.years}a, ${ageData.months}m, ${ageData.weeks}s, ${ageData.days}d`;
+            document.getElementById('age-days').textContent = ageData.totalDays;
+            document.getElementById('age-weeks').textContent = ageData.totalWeeks;
+            document.getElementById('age-months').textContent = ageData.totalMonths;
+            document.getElementById('age-years').textContent = ageData.years;
+
+            const phaseData = getPhases(ageData.totalWeeks);
+            const currentPhase = phaseData.current;
+            const nextPhase = phaseData.next;
+
+            if (currentPhase) {
+                document.getElementById('current-phase-name').textContent = currentPhase.name;
+                const totalPhaseDays = (currentPhase.end - currentPhase.start) * 7;
+                const daysSincePhaseStart = Math.max(0, ageData.totalDays - (currentPhase.start * 7));
+                const phasePercent = Math.min(100, Math.round((daysSincePhaseStart / totalPhaseDays) * 100));
+
+                document.getElementById('phase-progress-text').textContent = `${daysSincePhaseStart}/${totalPhaseDays} días (${currentPhase.start}-${currentPhase.end} sem)`;
+                document.getElementById('phase-percent').textContent = phasePercent + '%';
+                document.getElementById('phase-progress-path').setAttribute('stroke-dasharray', `${phasePercent}, 100`);
+            }
+
+            if (nextPhase) {
+                document.getElementById('next-phase-box').style.display = 'block';
+                document.getElementById('next-phase-name').textContent = nextPhase.name;
+                const daysUntilNext = (nextPhase.start * 7) - ageData.totalDays;
+                document.getElementById('next-phase-days').textContent = Math.max(0, daysUntilNext);
+            }
+        });
+    </script>
+</body>
+
+</html>

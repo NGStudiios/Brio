@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brio | Fases de Crecimiento</title>
+    <link rel="stylesheet" href="shared.css">
+    <link rel="stylesheet" href="phases.css">
+    <script src="puppyUtils.js"></script>
+    <script src="shared.js"></script>
+    <style>
+        .phase-card {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 0.8rem;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .phase-summary {
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+        }
+
+        .phase-tag {
+            font-size: 0.6rem;
+            font-weight: 800;
+            background: #eee;
+            padding: 0.2rem 0.5rem;
+            border-radius: 5px;
+            color: #666;
+        }
+
+        .phase-card h3 {
+            font-size: 0.9rem;
+            margin: 0;
+            flex: 1;
+        }
+
+        .phase-detail {
+            padding: 0 1rem 1rem 1rem;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            display: none;
+        }
+
+        .phase-card.expanded .phase-detail {
+            display: block;
+        }
+
+        .phase-card.completed {
+            border-left: 5px solid #4CAF50;
+            background: #f1f8f1;
+        }
+
+        .phase-card.completed .phase-tag {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .phase-checkmark {
+            color: #4CAF50;
+            font-weight: 800;
+            margin-left: auto;
+            font-size: 1rem;
+        }
+
+        .phase-card.active {
+            border: 2px solid var(--primary);
+            background: #fffdf9;
+            box-shadow: 0 15px 35px rgba(188, 147, 86, 0.15);
+        }
+
+        .phase-card.active .phase-tag {
+            background: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <header class="page-header" style="text-align: left; margin-bottom: 1.5rem;">
+            <h1 style="font-size: 1.5rem;">Fases</h1>
+            <p style="font-size: 0.8rem;">Evolución de tu cachorro.</p>
+        </header>
+
+        <div class="phases-list" id="phases-container">
+            <!-- Phase cards will be injected by JavaScript -->
+        </div>
+    </main>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const puppyId = urlParams.get('id');
+
+        const phasesData = [
+            { id: 1, s: 0, e: 2, name: "Neonatal", icon: "🍼", desc: "Dependencia total de la madre. Ojos y oídos cerrados. Duermen el 90% del tiempo.", tips: ["Calor constante", "Estimulación para necesidades", "Pesaje diario"] },
+            { id: 2, s: 2, e: 4, name: "Transición", icon: "👁️", desc: "Abren ojos y oídos. Empiezan a caminar y aparece el primer interés por el juego.", tips: ["Primeros juguetes suaves", "Entorno seguro", "Socialización visual"] },
+            { id: 3, s: 4, e: 12, name: "Socialización", icon: "🐾", desc: "Periodo crítico. Curiosidad máxima. Aprenden a inhibir la mordida y reglas básicas.", tips: ["Exposición a ruidos", "Conocer otras personas/perros", "Inicio de adiestramiento"] },
+            { id: 4, s: 12, e: 24, name: "Juvenil", icon: "🦴", desc: "Cambio de dientes. Búsqueda de independencia y reafirmación de jerarquía.", tips: ["Mucho ejercicio mental", "Masticables para dientes", "Llamada reforzada"] },
+            { id: 5, s: 24, e: 52, name: "Adolescencia", icon: "🐕", desc: "Altos niveles de energía. Pueden 'olvidar' comandos aprendidos por hormonas.", tips: ["Paciencia extra", "Límites claros", "Actividades de olfato"] },
+            { id: 6, s: 52, e: 156, name: "Adultez Joven", icon: "🌟", desc: "Consolidación del carácter. Madurez física alcanzada. Pico de rendimiento.", tips: ["Deporte canino", "Revisiones anuales", "Mantenimiento dental"] },
+            { id: 7, s: 156, e: 364, name: "Adultez Madura", icon: "🏆", desc: "Estabilidad emocional. Disfrutan de rutinas claras y paseos de calidad.", tips: ["Control de peso", "Chequeos preventivos", "Estimulación cognitiva"] },
+            { id: 8, s: 364, e: 520, name: "Senior Temprano", icon: "🍵", desc: "Primeras señales de calma profunda. Necesitan dietas ajustadas y menos impacto.", tips: ["Suplementos articulares", "Paseos más relajados", "Cama ortopédica"] },
+            { id: 9, s: 520, e: 9999, name: "Senior Avanzado", icon: "👑", desc: "Merecido descanso. Requieren cuidados especiales y mucho cariño calmado.", tips: ["Control de vista/oído", "Juegos de olfato en casa", "Mucho confort térmico"] }
+        ];
+
+        function renderPhases(currentWeek) {
+            const container = document.getElementById('phases-container');
+            container.innerHTML = phasesData.map(p => {
+                const isActive = currentWeek >= p.s && currentWeek < p.e;
+                const isCompleted = currentWeek >= p.e;
+
+                return `
+                    <div class="phase-card ${isActive ? 'active expanded' : ''} ${isCompleted ? 'completed' : ''}" id="phase-${p.id}" onclick="togglePhase(${p.id})">
+                        <div class="phase-summary">
+                            <span class="phase-tag">${String(p.id).padStart(2, '0')}</span>
+                            <h3 style="flex: 1;">${p.icon} ${p.name}</h3>
+                            <div style="display: flex; align-items: center; gap: 0.8rem;">
+                                <span style="font-size: 0.7rem; color: #999;">${p.e > 1000 ? '+10 años' : (p.e < 52 ? p.s + '-' + p.e + ' sem' : Math.floor(p.s / 52) + '-' + Math.floor(p.e / 52) + ' años')}</span>
+                                ${isCompleted ? '<span class="phase-checkmark">✓</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="phase-detail">
+                            <p style="font-weight: 600; color: var(--secondary); margin-bottom: 0.5rem;">${p.desc}</p>
+                            <ul style="padding-left: 1rem; list-style: disc;">
+                                ${p.tips.map(tip => `<li>${tip}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.togglePhase = (num) => {
+            const cards = document.querySelectorAll('.phase-card');
+            const target = document.getElementById(`phase-${num}`);
+            const isExpanded = target.classList.contains('expanded');
+
+            cards.forEach(c => c.classList.remove('expanded'));
+            if (!isExpanded) {
+                target.classList.add('expanded');
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const puppies = JSON.parse(localStorage.getItem('puppies') || '[]');
+            const puppy = puppies.find(p => p.id === String(puppyId));
+            const age = puppy ? getDetailedAge(puppy.birthDate) : { totalWeeks: 0 };
+            renderPhases(age.totalWeeks);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brio | Descargo de Responsabilidad</title>
+    <link rel="stylesheet" href="shared.css">
+    <script src="shared.js"></script>
+    <style>
+        .disclaimer-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .disclaimer-content h2 {
+            font-size: 1.1rem;
+            margin-top: 1.5rem;
+            color: var(--secondary);
+        }
+
+        .disclaimer-content p {
+            margin-bottom: 1rem;
+            color: var(--text-light);
+            line-height: 1.6;
+            font-size: 0.85rem;
+        }
+
+        .important-note {
+            background: #fff5f5;
+            border-left: 4px solid #ff4444;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <header class="page-header" style="text-align: left; margin-bottom: 1.5rem;">
+            <h1 style="font-size: 1.5rem;">Aviso Legal</h1>
+            <p style="font-size: 0.8rem;">Información sobre el uso de la app.</p>
+        </header>
+
+        <article class="disclaimer-content">
+            <div class="important-note">
+                <strong>ATENCIÓN:</strong> Brio no sustituye el consejo de un veterinario o profesional.
+            </div>
+
+            <h2>Responsabilidad</h2>
+            <p>El uso de esta aplicación es responsabilidad exclusiva del usuario. Brio no se hace responsable de daños
+                o contingencias.</p>
+
+            <h2>Entrenamiento y Comida</h2>
+            <p>Cada perro es único. Valida las recomendaciones de alimentación y ejercicios con un profesional.</p>
+
+            <h2>Propósito</h2>
+            <p>Brio es una plataforma para organizar el crecimiento y recuerdos de tu mascota.</p>
+
+            <button class="btn-main full-width" onclick="window.history.back()"
+                style="margin-top: 1rem; padding: 0.8rem;">Aceptar</button>
+        </article>
+    </main>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const puppyId = urlParams.get('id');
+        window.navigateWithId = (page) => window.location.href = `${page}?id=${puppyId}`;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const puppies = JSON.parse(localStorage.getItem('puppies') || '[]');
+            const puppy = puppies.find(p => p.id === puppyId);
+            if (puppy) document.getElementById('puppy-name-display').textContent = puppy.name;
+        });
+
+        const toggleMenu = () => {
+            document.querySelector('.nav-links').classList.toggle('active');
+        };
+    </script>
+</body>
+
+</html>

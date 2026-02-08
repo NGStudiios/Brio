@@ -1,0 +1,204 @@
+.dashboard-hero {
+    background: var(--white);
+    padding: 4rem;
+    border-radius: 40px;
+    box-shadow: var(--shadow);
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-content h1 {
+    font-size: 3.5rem;
+    color: var(--secondary);
+    margin-bottom: 2rem;
+}
+
+.puppy-avatar-large {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 5px solid var(--accent);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .dashboard-hero {
+        padding: 2rem;
+    }
+
+    .hero-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem !important;
+    }
+
+    .hero-content h1 {
+        font-size: 2.2rem;
+    }
+
+    .puppy-avatar-large {
+        width: 140px;
+        height: 140px;
+    }
+}
+
+.phase-status-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--accent);
+    padding: 2.5rem;
+    border-radius: 30px;
+    margin-bottom: 2rem;
+}
+
+.phase-label {
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 2px;
+}
+
+#current-phase-name {
+    font-size: 2.5rem;
+    color: var(--secondary);
+    margin: 0.5rem 0;
+}
+
+.phase-visual {
+    width: 120px;
+    height: 120px;
+}
+
+.circular-chart {
+    display: block;
+    margin: 10px auto;
+    max-width: 100%;
+}
+
+.circle-bg {
+    fill: none;
+    stroke: #eee;
+    stroke-width: 2.8;
+}
+
+.circle {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    transition: stroke-dasharray 1s ease-in-out;
+}
+
+.phase-progress-circle {
+    position: relative;
+}
+
+#phase-percent {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: 800;
+    color: var(--secondary);
+}
+
+.next-phase-alert {
+    background: var(--secondary);
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    display: inline-block;
+}
+
+.age-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 4rem;
+}
+
+.age-card.primary {
+    background: white;
+    padding: 3rem;
+    border-radius: 35px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.detailed-age-readout {
+    font-size: 1.8rem;
+    font-family: 'Playfair Display';
+    color: var(--secondary);
+    margin: 1rem 0;
+}
+
+.age-unit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.unit-box {
+    background: white;
+    padding: 2rem;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: 0.3s;
+}
+
+.unit-box:hover {
+    transform: translateY(-5px);
+}
+
+.unit-val {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.unit-label {
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    color: var(--text-light);
+}
+
+@media (max-width: 900px) {
+    .dashboard-hero {
+        padding: 2.5rem 1.5rem;
+    }
+
+    .age-details-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .age-card.primary {
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+    }
+
+    .detailed-age-readout {
+        font-size: 1.5rem;
+    }
+
+    .phase-status-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 2rem;
+        padding: 2rem 1.5rem;
+    }
+
+    #current-phase-name {
+        font-size: 2rem;
+    }
+}

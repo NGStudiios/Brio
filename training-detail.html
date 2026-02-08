@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brio | Detalle de Entrenamiento</title>
+    <link rel="stylesheet" href="shared.css">
+    <script src="trainingData.js"></script>
+    <script src="shared.js"></script>
+    <style>
+        .detail-header {
+            text-align: left;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .detail-header h1 {
+            font-size: 1.8rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .exercise-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .exercise-card h2 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .step-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .step-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-num {
+            background: var(--accent);
+            color: var(--primary);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <div id="training-content">
+            <!-- Details -->
+        </div>
+    </main>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const trainingId = urlParams.get('id');
+        const puppyId = urlParams.get('puppyId');
+
+        const renderDetail = () => {
+            const container = document.getElementById('training-content');
+            const data = window.trainingDetails ? window.trainingDetails[trainingId] : null;
+
+            if (!data) {
+                container.innerHTML = `
+                    <div class="detail-header">
+                        <h1>Técnica en preparación</h1>
+                        <p>No se pudo cargar la información del entrenamiento (ID: ${trainingId}).</p>
+                        <a href="training.html?id=${puppyId}" class="btn-main" style="margin-top:2rem; display:inline-block;">Volver</a>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="detail-header">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                        <a href="training.html?id=${puppyId}" class="btn-back" style="text-decoration: none; font-size: 1.2rem; color: var(--secondary);">←</a>
+                        <span class="category-badge">Plan de 5 Ejercicios</span>
+                    </div>
+                    <h1>${data.title}</h1>
+                    <p>Sigue estos pasos detallados para dominar esta técnica.</p>
+                </div>
+            `;
+
+            data.exercises.forEach((ex, idx) => {
+                html += `
+                    <div class="exercise-card">
+                        <h2><span>🎯</span> Ejercicio ${idx + 1}: ${ex.name}</h2>
+                        <div class="step-list">
+                            ${ex.steps.map((step, sIdx) => `
+                                <div class="step-item">
+                                    <div class="step-num">${sIdx + 1}</div>
+                                    <div class="step-text">${step}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const puppies = JSON.parse(localStorage.getItem('puppies') || '[]');
+            const puppy = puppies.find(p => p.id === String(puppyId)); // Ensure id comparison works
+            if (puppy) {
+                document.getElementById('puppy-name-display').textContent = puppy.name;
+            }
+            renderDetail();
+        });
+    </script>
+</body>
+
+</html>
